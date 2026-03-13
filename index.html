@@ -4,7 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
     <title>OrbitMax // Mobile Genius</title>
-    <script src="https://unpkg.com/lucide@latest"></script>
+    <script src="https://unpkg.com/lucide@0.469.0/dist/umd/lucide.min.js"></script>
     <style>
         @import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;600;800&display=swap');
 
@@ -233,6 +233,111 @@
             justify-content: center; 
         }
         .app-frame { flex: 1; border: none; width: 100%; background: #000; }
+
+        /* Full-height iframe view */
+        .view-iframe-full {
+            width: 100%;
+            height: calc(100vh - 180px);
+            border: none;
+            border-radius: 20px;
+            background: var(--surface);
+            display: block;
+        }
+
+        /* Section labels */
+        .section-label {
+            font-size: 0.68rem;
+            font-weight: 700;
+            letter-spacing: 1px;
+            color: var(--text-dim);
+            text-transform: uppercase;
+            max-width: 500px;
+            margin: 24px auto 12px;
+        }
+
+        /* Task card */
+        .task-list { max-width: 500px; margin: 0 auto; }
+        .task-card {
+            display: flex;
+            align-items: center;
+            gap: 14px;
+            padding: 14px 16px;
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: 16px;
+            margin-bottom: 10px;
+        }
+        .task-icon {
+            width: 40px; height: 40px;
+            border-radius: 12px;
+            background: rgba(255,255,255,0.05);
+            display: flex; align-items: center; justify-content: center;
+            flex-shrink: 0;
+        }
+        .task-icon i { color: var(--accent-color); }
+        .task-info { flex: 1; min-width: 0; }
+        .task-name { font-size: 0.9rem; font-weight: 700; }
+        .task-meta { font-size: 0.75rem; color: var(--text-dim); margin-top: 2px; }
+        .task-badge {
+            font-size: 0.65rem; font-weight: 700;
+            background: rgba(255,255,255,0.07);
+            border-radius: 8px; padding: 4px 9px;
+            color: var(--text-dim); white-space: nowrap;
+        }
+        .task-card.c-blue .task-badge { background: rgba(0,122,255,0.15); color: var(--blue); }
+        .task-card.c-lime .task-badge { background: rgba(204,255,0,0.15); color: var(--lime); }
+        .task-card.c-green .task-badge { background: rgba(52,199,89,0.15); color: var(--green); }
+        .task-card.c-orange .task-badge { background: rgba(255,149,0,0.15); color: var(--orange); }
+
+        /* Search bar */
+        .search-wrap { max-width: 500px; margin: 0 auto 28px; position: relative; }
+        .search-input {
+            width: 100%;
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: 16px;
+            color: var(--text-main);
+            font-size: 1rem;
+            font-family: inherit;
+            padding: 15px 16px 15px 48px;
+            outline: none;
+            transition: border-color 0.3s;
+        }
+        .search-input::placeholder { color: var(--text-dim); }
+        .search-input:focus { border-color: var(--blue); }
+        .search-icon {
+            position: absolute; left: 16px; top: 50%;
+            transform: translateY(-50%);
+            color: var(--text-dim); pointer-events: none;
+        }
+
+        /* Settings rows */
+        .settings-list { max-width: 500px; margin: 0 auto; }
+        .settings-row {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 14px 16px;
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: 16px;
+            margin-bottom: 10px;
+            cursor: pointer;
+            transition: opacity 0.2s;
+        }
+        .settings-row:active { opacity: 0.7; }
+        .settings-row-left { display: flex; align-items: center; gap: 12px; }
+        .settings-row-icon {
+            width: 36px; height: 36px;
+            border-radius: 10px;
+            display: flex; align-items: center; justify-content: center;
+            background: rgba(255,255,255,0.06);
+        }
+        .settings-row-icon i { color: var(--accent-color); }
+        .settings-row-title { font-size: 0.9rem; font-weight: 600; }
+        .settings-row-subtitle { font-size: 0.75rem; color: var(--text-dim); margin-top: 2px; }
+        .settings-chevron { color: var(--text-dim); }
+        .settings-version { text-align: center; color: var(--text-dim); font-size: 0.75rem; margin-top: 32px; padding-bottom: 8px; }
     </style>
 </head>
 <body data-theme="dark">
@@ -264,69 +369,197 @@
                         <div class="icon-sq"><i data-lucide="languages"></i></div><span>Global</span>
                     </a>
                     <a href="https://stt-app-theta.vercel.app" class="card c-lime" onclick="openApp(event, 'STT')">
-                        <div class="icon-sq"><i data-lucide="audio-lines"></i></div><span>STT</span>
+                        <div class="icon-sq"><i data-lucide="audio-waveform"></i></div><span>STT</span>
                     </a>
                     <a href="https://tts-app-liard-seven.vercel.app" class="card c-purple" onclick="openApp(event, 'TTS')">
                         <div class="icon-sq"><i data-lucide="volume-2"></i></div><span>TTS</span>
                     </a>
                     
                     <!-- Google Workspace -->
-                    <a href="https://mail.google.com/mail/u/0/" target="_blank" class="card c-red">
+                    <a href="https://mail.google.com/mail/u/0/" class="card c-red" onclick="openApp(event, 'Gmail')">
                         <div class="icon-sq"><i data-lucide="mail"></i></div><span>Gmail</span>
                     </a>
-                    <a href="https://calendar.google.com/calendar/r" target="_blank" class="card c-blue">
+                    <a href="https://calendar.google.com/calendar/r" class="card c-blue" onclick="openApp(event, 'Calendar')">
                         <div class="icon-sq"><i data-lucide="calendar"></i></div><span>Plan</span>
                     </a>
-                    <a href="https://drive.google.com/drive/u/0/" target="_blank" class="card c-green">
+                    <a href="https://drive.google.com/drive/u/0/" class="card c-green" onclick="openApp(event, 'Drive')">
                         <div class="icon-sq"><i data-lucide="hard-drive"></i></div><span>Drive</span>
                     </a>
-                    <a href="https://keep.google.com/" target="_blank" class="card c-orange">
+                    <a href="https://keep.google.com/" class="card c-orange" onclick="openApp(event, 'Keep')">
                         <div class="icon-sq"><i data-lucide="lightbulb"></i></div><span>Keep</span>
                     </a>
 
-                    <a href="https://docs.google.com/document/u/0/" target="_blank" class="card c-blue">
+                    <a href="https://docs.google.com/document/u/0/" class="card c-blue" onclick="openApp(event, 'Docs')">
                         <div class="icon-sq"><i data-lucide="file-text"></i></div><span>Docs</span>
                     </a>
-                    <a href="https://docs.google.com/spreadsheets/u/0/" target="_blank" class="card c-green">
+                    <a href="https://docs.google.com/spreadsheets/u/0/" class="card c-green" onclick="openApp(event, 'Sheets')">
                         <div class="icon-sq"><i data-lucide="table-2"></i></div><span>Sheets</span>
                     </a>
-                    <a href="https://docs.google.com/presentation/u/0/" target="_blank" class="card c-orange">
+                    <a href="https://docs.google.com/presentation/u/0/" class="card c-orange" onclick="openApp(event, 'Slides')">
                         <div class="icon-sq"><i data-lucide="presentation"></i></div><span>Slides</span>
                     </a>
-                    <a href="https://slack.com/" target="_blank" class="card c-purple">
+                    <a href="https://slack.com/" class="card c-purple" onclick="openApp(event, 'Slack')">
                         <div class="icon-sq"><i data-lucide="message-circle"></i></div><span>Slack</span>
                     </a>
 
                     <!-- AI Models -->
-                    <a href="https://chat.openai.com/" target="_blank" class="card c-green">
+                    <a href="https://chat.openai.com/" class="card c-green" onclick="openApp(event, 'OpenAI')">
                         <div class="icon-sq"><i data-lucide="bot"></i></div><span>OpenAI</span>
                     </a>
-                    <a href="https://claude.ai/" target="_blank" class="card c-orange">
+                    <a href="https://claude.ai/" class="card c-orange" onclick="openApp(event, 'Claude')">
                         <div class="icon-sq"><i data-lucide="sparkles"></i></div><span>Claude</span>
                     </a>
                     
                     <!-- System -->
-                    <a href="http://168.231.78.113:3000" target="_blank" class="card c-blue">
+                    <a href="http://168.231.78.113:3000" class="card c-blue" onclick="openApp(event, 'VPS Dashboard')">
                         <div class="icon-sq"><i data-lucide="server"></i></div><span>VPS</span>
                     </a>
-                    <a href="http://168.231.78.113:11434" target="_blank" class="card c-green">
+                    <a href="http://168.231.78.113:11434" class="card c-green" onclick="openApp(event, 'Ollama')">
                         <div class="icon-sq"><i data-lucide="terminal"></i></div><span>Ollama</span>
                     </a>
                 </div>
             </section>
 
             <section id="view-chat" class="view">
-                <iframe src="https://orbit-voice-app.vercel.app" style="width:100%; height:100%; border:none; border-radius:20px; background:var(--surface);"></iframe>
+                <iframe src="https://orbit-voice-app.vercel.app" class="view-iframe-full"></iframe>
+            </section>
+
+            <section id="view-workflow" class="view">
+                <div class="hero">
+                    <h1>Workflow</h1>
+                    <p>Tasks &amp; Automation</p>
+                </div>
+
+                <div class="section-label">Active Pipelines</div>
+                <div class="task-list">
+                    <div class="task-card c-blue">
+                        <div class="task-icon"><i data-lucide="radio"></i></div>
+                        <div class="task-info">
+                            <div class="task-name">Voice Pipeline</div>
+                            <div class="task-meta">STT → LLM → TTS</div>
+                        </div>
+                        <span class="task-badge">Running</span>
+                    </div>
+                    <div class="task-card c-lime">
+                        <div class="task-icon"><i data-lucide="cpu"></i></div>
+                        <div class="task-info">
+                            <div class="task-name">Ollama Node</div>
+                            <div class="task-meta">Local LLM inference</div>
+                        </div>
+                        <span class="task-badge">Active</span>
+                    </div>
+                    <div class="task-card c-orange">
+                        <div class="task-icon"><i data-lucide="clock"></i></div>
+                        <div class="task-info">
+                            <div class="task-name">Translate Job</div>
+                            <div class="task-meta">Batch document processing</div>
+                        </div>
+                        <span class="task-badge">Queued</span>
+                    </div>
+                </div>
+
+                <div class="section-label">Quick Actions</div>
+                <div class="grid">
+                    <a href="workflow.html" class="card c-blue" onclick="openApp(event, 'Workflow')">
+                        <div class="icon-sq"><i data-lucide="git-branch"></i></div><span>Branch</span>
+                    </a>
+                    <a href="workflow.html" class="card c-purple" onclick="openApp(event, 'Workflow')">
+                        <div class="icon-sq"><i data-lucide="layers"></i></div><span>Stages</span>
+                    </a>
+                    <a href="workflow.html" class="card c-green" onclick="openApp(event, 'Workflow')">
+                        <div class="icon-sq"><i data-lucide="check-circle-2"></i></div><span>Done</span>
+                    </a>
+                    <a href="workflow.html" class="card c-orange" onclick="openApp(event, 'Workflow')">
+                        <div class="icon-sq"><i data-lucide="timer"></i></div><span>Queue</span>
+                    </a>
+                </div>
+            </section>
+
+            <section id="view-search" class="view">
+                <div class="hero">
+                    <h1>Search</h1>
+                    <p>Find anything fast</p>
+                </div>
+
+                <div class="search-wrap">
+                    <i data-lucide="search" class="search-icon"></i>
+                    <input type="search" class="search-input" placeholder="Search apps, tools, files…" id="searchInput" oninput="handleSearch(this.value)">
+                </div>
+
+                <div class="section-label">Quick Access</div>
+                <div class="grid">
+                    <a href="https://orbit-voice-app.vercel.app" class="card c-purple" onclick="openApp(event, 'Voice AI')">
+                        <div class="icon-sq"><i data-lucide="mic-2"></i></div><span>Voice</span>
+                    </a>
+                    <a href="https://chat.openai.com/" class="card c-green" onclick="openApp(event, 'OpenAI')">
+                        <div class="icon-sq"><i data-lucide="bot"></i></div><span>OpenAI</span>
+                    </a>
+                    <a href="https://claude.ai/" class="card c-orange" onclick="openApp(event, 'Claude')">
+                        <div class="icon-sq"><i data-lucide="sparkles"></i></div><span>Claude</span>
+                    </a>
+                    <a href="https://drive.google.com/drive/u/0/" class="card c-green" onclick="openApp(event, 'Drive')">
+                        <div class="icon-sq"><i data-lucide="hard-drive"></i></div><span>Drive</span>
+                    </a>
+                </div>
+
+                <div id="searchResults"></div>
+            </section>
+
+            <section id="view-settings" class="view">
+                <div class="hero">
+                    <h1>Settings</h1>
+                    <p>Preferences &amp; Config</p>
+                </div>
+
+                <div class="section-label">Appearance</div>
+                <div class="settings-list">
+                    <div class="settings-row c-blue" onclick="toggleTheme()">
+                        <div class="settings-row-left">
+                            <div class="settings-row-icon"><i data-lucide="sun"></i></div>
+                            <div>
+                                <div class="settings-row-title">Theme</div>
+                                <div class="settings-row-subtitle">Toggle dark / light mode</div>
+                            </div>
+                        </div>
+                        <i data-lucide="chevron-right" class="settings-chevron"></i>
+                    </div>
+                </div>
+
+                <div class="section-label">System</div>
+                <div class="settings-list">
+                    <a href="settings.html" class="settings-row c-purple" onclick="openApp(event, 'Settings')" style="text-decoration:none; color:inherit;">
+                        <div class="settings-row-left">
+                            <div class="settings-row-icon"><i data-lucide="sliders-horizontal"></i></div>
+                            <div>
+                                <div class="settings-row-title">Preferences</div>
+                                <div class="settings-row-subtitle">App configuration</div>
+                            </div>
+                        </div>
+                        <i data-lucide="chevron-right" class="settings-chevron"></i>
+                    </a>
+                    <a href="https://github.com/panyeroa1/eburonhub" class="settings-row c-lime" onclick="openApp(event, 'GitHub')" style="text-decoration:none; color:inherit;">
+                        <div class="settings-row-left">
+                            <div class="settings-row-icon"><i data-lucide="github"></i></div>
+                            <div>
+                                <div class="settings-row-title">Source Code</div>
+                                <div class="settings-row-subtitle">panyeroa1/eburonhub</div>
+                            </div>
+                        </div>
+                        <i data-lucide="chevron-right" class="settings-chevron"></i>
+                    </a>
+                </div>
+
+                <div class="settings-version">OrbitMax v1.0 · Mobile Genius</div>
             </section>
         </div>
 
         <div class="dock-wrap">
             <nav class="dock">
                 <button id="d-dash" class="dock-btn active" onclick="nav('dash')"><i data-lucide="layout-grid"></i></button>
-                <button class="dock-btn"><i data-lucide="workflow"></i></button>
-                <button class="dock-btn main" onclick="nav('chat')"><i data-lucide="mic"></i></button>
-                <button class="dock-btn"><i data-lucide="search"></i></button>
-                <button class="dock-btn"><i data-lucide="settings-2"></i></button>
+                <button id="d-workflow" class="dock-btn" onclick="nav('workflow')"><i data-lucide="workflow"></i></button>
+                <button id="d-chat" class="dock-btn main" onclick="nav('chat')"><i data-lucide="mic"></i></button>
+                <button id="d-search" class="dock-btn" onclick="nav('search')"><i data-lucide="search"></i></button>
+                <button id="d-settings" class="dock-btn" onclick="nav('settings')"><i data-lucide="settings-2"></i></button>
             </nav>
         </div>
     </div>
@@ -355,7 +588,8 @@
             document.querySelectorAll('.view').forEach(x => x.classList.remove('active'));
             document.getElementById('view-' + v).classList.add('active');
             document.querySelectorAll('.dock-btn').forEach(b => b.classList.remove('active'));
-            document.querySelectorAll('.dock-btn')[v === 'dash' ? 0 : v === 'chat' ? 2 : 3].classList.add('active');
+            const btn = document.getElementById('d-' + v);
+            if (btn) btn.classList.add('active');
             scrollArea.scrollTop = 0;
         }
 
@@ -386,9 +620,43 @@
             frame.classList.remove('active');
         }
 
+        function handleSearch(q) {
+            const results = document.getElementById('searchResults');
+            if (!q.trim()) { results.innerHTML = ''; return; }
+            const apps = [
+                { name: 'Voice AI', url: 'https://orbit-voice-app.vercel.app', icon: 'mic-2', color: 'c-purple' },
+                { name: 'Translate', url: 'https://orbit-translator-app.vercel.app', icon: 'languages', color: 'c-blue' },
+                { name: 'STT', url: 'https://stt-app-theta.vercel.app', icon: 'audio-waveform', color: 'c-lime' },
+                { name: 'TTS', url: 'https://tts-app-liard-seven.vercel.app', icon: 'volume-2', color: 'c-purple' },
+                { name: 'Gmail', url: 'https://mail.google.com/mail/u/0/', icon: 'mail', color: 'c-red' },
+                { name: 'Calendar', url: 'https://calendar.google.com/calendar/r', icon: 'calendar', color: 'c-blue' },
+                { name: 'Drive', url: 'https://drive.google.com/drive/u/0/', icon: 'hard-drive', color: 'c-green' },
+                { name: 'Keep', url: 'https://keep.google.com/', icon: 'lightbulb', color: 'c-orange' },
+                { name: 'Docs', url: 'https://docs.google.com/document/u/0/', icon: 'file-text', color: 'c-blue' },
+                { name: 'Sheets', url: 'https://docs.google.com/spreadsheets/u/0/', icon: 'table-2', color: 'c-green' },
+                { name: 'Slides', url: 'https://docs.google.com/presentation/u/0/', icon: 'presentation', color: 'c-orange' },
+                { name: 'Slack', url: 'https://slack.com/', icon: 'message-circle', color: 'c-purple' },
+                { name: 'OpenAI', url: 'https://chat.openai.com/', icon: 'bot', color: 'c-green' },
+                { name: 'Claude', url: 'https://claude.ai/', icon: 'sparkles', color: 'c-orange' },
+                { name: 'VPS', url: 'http://168.231.78.113:3000', icon: 'server', color: 'c-blue' },
+                { name: 'Ollama', url: 'http://168.231.78.113:11434', icon: 'terminal', color: 'c-green' },
+            ];
+            const filtered = apps.filter(a => a.name.toLowerCase().includes(q.toLowerCase()));
+            if (!filtered.length) {
+                results.innerHTML = '<p style="text-align:center;color:var(--text-dim);padding:24px 0;">No results for "' + q + '"</p>';
+                return;
+            }
+            results.innerHTML = '<div class="section-label">Results</div><div class="grid">' +
+                filtered.map(a =>
+                    `<a href="${a.url}" class="card ${a.color}" onclick="openApp(event,'${a.name}')">` +
+                    `<div class="icon-sq"><i data-lucide="${a.icon}"></i></div><span>${a.name}</span></a>`
+                ).join('') + '</div>';
+            lucide.createIcons();
+        }
+
         document.querySelectorAll('.card').forEach(card => {
             card.addEventListener('click', () => {
-                if(window.navigator.vibrate) window.navigator.vibrate(10);
+                if (window.navigator.vibrate) window.navigator.vibrate(10);
             });
         });
     </script>

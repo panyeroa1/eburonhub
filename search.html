@@ -1,0 +1,221 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Search · OrbitMax</title>
+    <script src="https://unpkg.com/lucide@0.469.0/dist/umd/lucide.min.js"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;600;800&display=swap');
+
+        :root {
+            --bg: #000000;
+            --surface: #12141a;
+            --surface-glass: rgba(18, 20, 26, 0.7);
+            --border: rgba(255, 255, 255, 0.08);
+            --text-main: #ffffff;
+            --text-dim: #9499a6;
+            --lime: #ccff00;
+            --blue: #007AFF;
+            --red: #FF3B30;
+            --purple: #8b5cf6;
+            --green: #34C759;
+            --orange: #FF9500;
+            --spring: cubic-bezier(0.19, 1, 0.22, 1);
+            --fast: cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Plus Jakarta Sans', -apple-system, sans-serif; -webkit-font-smoothing: antialiased; }
+
+        body { background: var(--bg); color: var(--text-main); min-height: 100vh; padding-bottom: 40px; }
+
+        .mesh { position: fixed; inset: 0; z-index: -1; overflow: hidden; filter: blur(80px); opacity: 0.5; pointer-events: none; }
+        .mesh-orb { position: absolute; width: 150%; height: 150%; background: radial-gradient(circle at 60% 30%, rgba(0, 122, 255, 0.1) 0%, transparent 60%); }
+
+        .header {
+            display: flex; align-items: center; justify-content: space-between;
+            padding: 20px 24px 16px;
+            border-bottom: 1px solid var(--border);
+            background: var(--surface-glass);
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            position: sticky; top: 0; z-index: 100;
+        }
+        .header-left { display: flex; align-items: center; gap: 12px; }
+        .back-btn {
+            width: 36px; height: 36px; border-radius: 50%;
+            border: none; background: rgba(255,255,255,0.06);
+            color: var(--text-main); cursor: pointer;
+            display: flex; align-items: center; justify-content: center;
+        }
+        .page-title { font-size: 1.1rem; font-weight: 800; letter-spacing: -0.5px; }
+        .page-subtitle { font-size: 0.75rem; color: var(--text-dim); }
+
+        .content { padding: 24px; max-width: 600px; margin: 0 auto; }
+
+        .search-wrap { position: relative; margin-bottom: 28px; }
+        .search-input {
+            width: 100%;
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: 16px;
+            color: var(--text-main);
+            font-family: inherit;
+            font-size: 1rem;
+            padding: 15px 16px 15px 48px;
+            outline: none;
+            transition: border-color 0.3s;
+        }
+        .search-input::placeholder { color: var(--text-dim); }
+        .search-input:focus { border-color: var(--blue); }
+        .search-icon { position: absolute; left: 16px; top: 50%; transform: translateY(-50%); color: var(--text-dim); pointer-events: none; }
+
+        .section-label {
+            font-size: 0.68rem; font-weight: 700; letter-spacing: 1px;
+            color: var(--text-dim); text-transform: uppercase; margin: 0 0 14px;
+        }
+
+        .grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 14px;
+            margin-bottom: 28px;
+        }
+        @media (min-width: 480px) { .grid { grid-template-columns: repeat(6, 1fr); } }
+
+        .card { display: flex; flex-direction: column; align-items: center; gap: 8px; cursor: pointer; text-decoration: none; color: inherit; }
+        .icon-sq {
+            width: 62px; height: 62px;
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: 18px;
+            display: flex; align-items: center; justify-content: center;
+            box-shadow: 0 6px 20px rgba(0,0,0,0.2);
+            transition: transform 0.3s;
+        }
+        .card:active .icon-sq { transform: scale(0.9); }
+        .card span { font-size: 0.68rem; font-weight: 700; text-transform: uppercase; color: var(--text-dim); letter-spacing: 0.5px; }
+        .c-blue { --accent-color: var(--blue); }
+        .c-lime { --accent-color: var(--lime); }
+        .c-orange { --accent-color: var(--orange); }
+        .c-purple { --accent-color: var(--purple); }
+        .c-red { --accent-color: var(--red); }
+        .c-green { --accent-color: var(--green); }
+        .icon-sq i { color: var(--accent-color); }
+
+        .category-row {
+            display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 28px;
+        }
+        .category-chip {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: 20px;
+            padding: 7px 14px;
+            font-size: 0.8rem; font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+        .category-chip.active { background: var(--blue); border-color: var(--blue); color: #fff; }
+
+        #searchResults .section-label { margin-top: 4px; }
+    </style>
+</head>
+<body>
+    <div class="mesh"><div class="mesh-orb"></div></div>
+
+    <header class="header">
+        <div class="header-left">
+            <button class="back-btn" onclick="history.back()"><i data-lucide="arrow-left"></i></button>
+            <div>
+                <div class="page-title">Search</div>
+                <div class="page-subtitle">Find anything fast</div>
+            </div>
+        </div>
+    </header>
+
+    <div class="content">
+        <div class="search-wrap">
+            <i data-lucide="search" class="search-icon"></i>
+            <input type="search" class="search-input" placeholder="Search apps, tools, files…" id="searchInput" oninput="handleSearch(this.value)" autofocus>
+        </div>
+
+        <div class="category-row" id="categories">
+            <div class="category-chip active" onclick="filterCategory('all', this)">All</div>
+            <div class="category-chip" onclick="filterCategory('ai', this)">AI Tools</div>
+            <div class="category-chip" onclick="filterCategory('google', this)">Google</div>
+            <div class="category-chip" onclick="filterCategory('system', this)">System</div>
+        </div>
+
+        <div class="section-label">Quick Access</div>
+        <div class="grid" id="quickGrid"></div>
+
+        <div id="searchResults"></div>
+    </div>
+
+    <script>
+        const ALL_APPS = [
+            { name: 'Voice AI', url: 'https://orbit-voice-app.vercel.app',        icon: 'mic-2',        color: 'c-purple', cat: 'ai' },
+            { name: 'Translate', url: 'https://orbit-translator-app.vercel.app',  icon: 'languages',    color: 'c-blue',   cat: 'ai' },
+            { name: 'STT',       url: 'https://stt-app-theta.vercel.app',          icon: 'audio-waveform',color: 'c-lime', cat: 'ai' },
+            { name: 'TTS',       url: 'https://tts-app-liard-seven.vercel.app',    icon: 'volume-2',     color: 'c-purple', cat: 'ai' },
+            { name: 'OpenAI',    url: 'https://chat.openai.com/',                  icon: 'bot',          color: 'c-green',  cat: 'ai' },
+            { name: 'Claude',    url: 'https://claude.ai/',                        icon: 'sparkles',     color: 'c-orange', cat: 'ai' },
+            { name: 'Gmail',     url: 'https://mail.google.com/mail/u/0/',         icon: 'mail',         color: 'c-red',    cat: 'google' },
+            { name: 'Calendar',  url: 'https://calendar.google.com/calendar/r',    icon: 'calendar',     color: 'c-blue',   cat: 'google' },
+            { name: 'Drive',     url: 'https://drive.google.com/drive/u/0/',       icon: 'hard-drive',   color: 'c-green',  cat: 'google' },
+            { name: 'Keep',      url: 'https://keep.google.com/',                  icon: 'lightbulb',    color: 'c-orange', cat: 'google' },
+            { name: 'Docs',      url: 'https://docs.google.com/document/u/0/',     icon: 'file-text',    color: 'c-blue',   cat: 'google' },
+            { name: 'Sheets',    url: 'https://docs.google.com/spreadsheets/u/0/', icon: 'table-2',      color: 'c-green',  cat: 'google' },
+            { name: 'Slides',    url: 'https://docs.google.com/presentation/u/0/',icon: 'presentation', color: 'c-orange', cat: 'google' },
+            { name: 'Slack',     url: 'https://slack.com/',                        icon: 'message-circle',color: 'c-purple',cat: 'google' },
+            { name: 'VPS',       url: 'http://168.231.78.113:3000',                icon: 'server',       color: 'c-blue',   cat: 'system' },
+            { name: 'Ollama',    url: 'http://168.231.78.113:11434',               icon: 'terminal',     color: 'c-green',  cat: 'system' },
+        ];
+
+        let activeCategory = 'all';
+
+        function cardHTML(a) {
+            return `<a href="${a.url}" class="card ${a.color}" onclick="openApp(event,'${a.name}')">` +
+                   `<div class="icon-sq"><i data-lucide="${a.icon}"></i></div>` +
+                   `<span>${a.name}</span></a>`;
+        }
+
+        function openApp(e, title) {
+            e.preventDefault();
+            window.open(e.currentTarget.href, '_blank', 'noopener');
+        }
+
+        function renderGrid(apps) {
+            const grid = document.getElementById('quickGrid');
+            grid.innerHTML = apps.map(cardHTML).join('');
+            lucide.createIcons();
+        }
+
+        function filterCategory(cat, el) {
+            activeCategory = cat;
+            document.querySelectorAll('.category-chip').forEach(c => c.classList.remove('active'));
+            el.classList.add('active');
+            const filtered = cat === 'all' ? ALL_APPS : ALL_APPS.filter(a => a.cat === cat);
+            renderGrid(filtered);
+            document.getElementById('searchResults').innerHTML = '';
+            document.getElementById('searchInput').value = '';
+        }
+
+        function handleSearch(q) {
+            const results = document.getElementById('searchResults');
+            if (!q.trim()) { results.innerHTML = ''; return; }
+            const filtered = ALL_APPS.filter(a => a.name.toLowerCase().includes(q.toLowerCase()));
+            if (!filtered.length) {
+                results.innerHTML = '<p style="text-align:center;color:var(--text-dim);padding:24px 0 0;">No results for "' + q + '"</p>';
+                return;
+            }
+            results.innerHTML = '<div class="section-label" style="margin-top:0;">Results</div><div class="grid">' +
+                filtered.map(cardHTML).join('') + '</div>';
+            lucide.createIcons();
+        }
+
+        lucide.createIcons();
+        renderGrid(ALL_APPS);
+    </script>
+</body>
+</html>

@@ -1,0 +1,276 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Settings · OrbitMax</title>
+    <script src="https://unpkg.com/lucide@0.469.0/dist/umd/lucide.min.js"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;600;800&display=swap');
+
+        :root {
+            --bg: #000000;
+            --surface: #12141a;
+            --surface-glass: rgba(18, 20, 26, 0.7);
+            --border: rgba(255, 255, 255, 0.08);
+            --text-main: #ffffff;
+            --text-dim: #9499a6;
+            --lime: #ccff00;
+            --blue: #007AFF;
+            --red: #FF3B30;
+            --purple: #8b5cf6;
+            --green: #34C759;
+            --orange: #FF9500;
+            --spring: cubic-bezier(0.19, 1, 0.22, 1);
+            --fast: cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        [data-theme="light"] {
+            --bg: #f5f7fa;
+            --surface: #ffffff;
+            --surface-glass: rgba(255, 255, 255, 0.8);
+            --border: rgba(0, 0, 0, 0.08);
+            --text-main: #111111;
+            --text-dim: #636366;
+            --lime: #34d399;
+        }
+
+        * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Plus Jakarta Sans', -apple-system, sans-serif; -webkit-font-smoothing: antialiased; }
+
+        body { background: var(--bg); color: var(--text-main); min-height: 100vh; padding-bottom: 40px; transition: background 0.4s; }
+
+        .mesh { position: fixed; inset: 0; z-index: -1; overflow: hidden; filter: blur(80px); opacity: 0.5; pointer-events: none; }
+        .mesh-orb { position: absolute; width: 150%; height: 150%; background: radial-gradient(circle at 50% 50%, rgba(139, 92, 246, 0.08) 0%, transparent 60%); }
+
+        .header {
+            display: flex; align-items: center; justify-content: space-between;
+            padding: 20px 24px 16px;
+            border-bottom: 1px solid var(--border);
+            background: var(--surface-glass);
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            position: sticky; top: 0; z-index: 100;
+        }
+        .header-left { display: flex; align-items: center; gap: 12px; }
+        .back-btn {
+            width: 36px; height: 36px; border-radius: 50%;
+            border: none; background: rgba(255,255,255,0.06);
+            color: var(--text-main); cursor: pointer;
+            display: flex; align-items: center; justify-content: center;
+        }
+        .page-title { font-size: 1.1rem; font-weight: 800; letter-spacing: -0.5px; }
+        .page-subtitle { font-size: 0.75rem; color: var(--text-dim); }
+
+        .content { padding: 24px; max-width: 560px; margin: 0 auto; }
+
+        .section-label {
+            font-size: 0.68rem; font-weight: 700; letter-spacing: 1px;
+            color: var(--text-dim); text-transform: uppercase;
+            margin: 0 0 10px;
+        }
+
+        .settings-group { margin-bottom: 28px; }
+
+        .settings-row {
+            display: flex; align-items: center; justify-content: space-between;
+            padding: 14px 16px;
+            background: var(--surface);
+            border: 1px solid var(--border);
+            cursor: pointer;
+            transition: opacity 0.2s;
+        }
+        .settings-row:first-child { border-radius: 16px 16px 0 0; }
+        .settings-row:last-child { border-radius: 0 0 16px 16px; }
+        .settings-row:only-child { border-radius: 16px; }
+        .settings-row + .settings-row { border-top: none; }
+        .settings-row:active { opacity: 0.7; }
+
+        .settings-row-left { display: flex; align-items: center; gap: 12px; }
+        .settings-row-icon {
+            width: 36px; height: 36px; border-radius: 10px;
+            background: rgba(255,255,255,0.06);
+            display: flex; align-items: center; justify-content: center;
+        }
+        .settings-row-icon i { color: var(--accent-color); }
+        .settings-row-title { font-size: 0.9rem; font-weight: 600; }
+        .settings-row-subtitle { font-size: 0.73rem; color: var(--text-dim); margin-top: 2px; }
+        .settings-chevron { color: var(--text-dim); flex-shrink: 0; }
+
+        /* Toggle switch */
+        .toggle {
+            width: 44px; height: 26px; border-radius: 13px;
+            background: rgba(255,255,255,0.1); position: relative;
+            cursor: pointer; transition: background 0.3s; flex-shrink: 0;
+            border: none;
+        }
+        .toggle.on { background: var(--blue); }
+        .toggle::after {
+            content: ''; position: absolute; top: 3px; left: 3px;
+            width: 20px; height: 20px; border-radius: 50%; background: #fff;
+            transition: transform 0.3s var(--spring);
+            box-shadow: 0 2px 6px rgba(0,0,0,0.3);
+        }
+        .toggle.on::after { transform: translateX(18px); }
+
+        .c-blue   { --accent-color: var(--blue); }
+        .c-purple { --accent-color: var(--purple); }
+        .c-lime   { --accent-color: var(--lime); }
+        .c-green  { --accent-color: var(--green); }
+        .c-orange { --accent-color: var(--orange); }
+        .c-red    { --accent-color: var(--red); }
+
+        .version-block { text-align: center; margin-top: 32px; }
+        .version-logo { font-size: 1.6rem; font-weight: 800; letter-spacing: -1.5px; color: var(--lime); margin-bottom: 4px; }
+        .version-text { font-size: 0.75rem; color: var(--text-dim); }
+    </style>
+</head>
+<body data-theme="dark">
+    <div class="mesh"><div class="mesh-orb"></div></div>
+
+    <header class="header">
+        <div class="header-left">
+            <button class="back-btn" onclick="history.back()"><i data-lucide="arrow-left"></i></button>
+            <div>
+                <div class="page-title">Settings</div>
+                <div class="page-subtitle">Preferences &amp; Config</div>
+            </div>
+        </div>
+    </header>
+
+    <div class="content">
+
+        <!-- Appearance -->
+        <div class="section-label">Appearance</div>
+        <div class="settings-group">
+            <div class="settings-row c-blue" onclick="toggleTheme()">
+                <div class="settings-row-left">
+                    <div class="settings-row-icon"><i data-lucide="sun" id="themeIcon"></i></div>
+                    <div>
+                        <div class="settings-row-title">Theme</div>
+                        <div class="settings-row-subtitle" id="themeLabel">Dark mode</div>
+                    </div>
+                </div>
+                <button class="toggle on" id="themeToggle" onclick="toggleTheme(); event.stopPropagation();"></button>
+            </div>
+        </div>
+
+        <!-- AI Services -->
+        <div class="section-label">AI Services</div>
+        <div class="settings-group">
+            <div class="settings-row c-purple">
+                <div class="settings-row-left">
+                    <div class="settings-row-icon"><i data-lucide="key"></i></div>
+                    <div>
+                        <div class="settings-row-title">API Keys</div>
+                        <div class="settings-row-subtitle">Manage service credentials</div>
+                    </div>
+                </div>
+                <i data-lucide="chevron-right" class="settings-chevron"></i>
+            </div>
+            <div class="settings-row c-green">
+                <div class="settings-row-left">
+                    <div class="settings-row-icon"><i data-lucide="cpu"></i></div>
+                    <div>
+                        <div class="settings-row-title">Default LLM</div>
+                        <div class="settings-row-subtitle">Ollama · llama3</div>
+                    </div>
+                </div>
+                <i data-lucide="chevron-right" class="settings-chevron"></i>
+            </div>
+            <div class="settings-row c-lime">
+                <div class="settings-row-left">
+                    <div class="settings-row-icon"><i data-lucide="mic-2"></i></div>
+                    <div>
+                        <div class="settings-row-title">STT Language</div>
+                        <div class="settings-row-subtitle">Auto-detect</div>
+                    </div>
+                </div>
+                <i data-lucide="chevron-right" class="settings-chevron"></i>
+            </div>
+        </div>
+
+        <!-- System -->
+        <div class="section-label">System</div>
+        <div class="settings-group">
+            <div class="settings-row c-blue">
+                <div class="settings-row-left">
+                    <div class="settings-row-icon"><i data-lucide="server"></i></div>
+                    <div>
+                        <div class="settings-row-title">VPS Address</div>
+                        <div class="settings-row-subtitle">168.231.78.113</div>
+                    </div>
+                </div>
+                <i data-lucide="chevron-right" class="settings-chevron"></i>
+            </div>
+            <div class="settings-row c-orange">
+                <div class="settings-row-left">
+                    <div class="settings-row-icon"><i data-lucide="bell"></i></div>
+                    <div>
+                        <div class="settings-row-title">Notifications</div>
+                        <div class="settings-row-subtitle">Alerts &amp; reminders</div>
+                    </div>
+                </div>
+                <button class="toggle" id="notifToggle" onclick="event.stopPropagation(); this.classList.toggle('on');"></button>
+            </div>
+        </div>
+
+        <!-- About -->
+        <div class="section-label">About</div>
+        <div class="settings-group">
+            <a href="https://github.com/panyeroa1/eburonhub" class="settings-row c-lime" style="text-decoration:none; color:inherit;" onclick="openLink(event)">
+                <div class="settings-row-left">
+                    <div class="settings-row-icon"><i data-lucide="github"></i></div>
+                    <div>
+                        <div class="settings-row-title">Source Code</div>
+                        <div class="settings-row-subtitle">panyeroa1/eburonhub</div>
+                    </div>
+                </div>
+                <i data-lucide="external-link" class="settings-chevron"></i>
+            </a>
+            <div class="settings-row c-red" onclick="clearData()">
+                <div class="settings-row-left">
+                    <div class="settings-row-icon"><i data-lucide="trash-2"></i></div>
+                    <div>
+                        <div class="settings-row-title">Clear Cache</div>
+                        <div class="settings-row-subtitle">Reset local storage</div>
+                    </div>
+                </div>
+                <i data-lucide="chevron-right" class="settings-chevron"></i>
+            </div>
+        </div>
+
+        <div class="version-block">
+            <div class="version-logo">ORBITMAX</div>
+            <div class="version-text">Mobile Genius v1.0 · Build 2025</div>
+        </div>
+    </div>
+
+    <script>
+        lucide.createIcons();
+
+        function openLink(e) {
+            e.preventDefault();
+            window.open(e.currentTarget.href, '_blank', 'noopener');
+        }
+
+        function toggleTheme() {
+            const body = document.body;
+            const isDark = body.getAttribute('data-theme') !== 'light';
+            body.setAttribute('data-theme', isDark ? 'light' : 'dark');
+            document.getElementById('themeIcon').setAttribute('data-lucide', isDark ? 'moon' : 'sun');
+            document.getElementById('themeLabel').textContent = isDark ? 'Light mode' : 'Dark mode';
+            const tog = document.getElementById('themeToggle');
+            tog.classList.toggle('on', !isDark);
+            lucide.createIcons();
+        }
+
+        function clearData() {
+            if (confirm('Clear all cached data?')) {
+                localStorage.clear();
+                sessionStorage.clear();
+                alert('Cache cleared.');
+            }
+        }
+    </script>
+</body>
+</html>
