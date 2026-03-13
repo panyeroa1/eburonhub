@@ -1,0 +1,200 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Workflow · OrbitMax</title>
+    <script src="https://unpkg.com/lucide@0.469.0/dist/umd/lucide.min.js"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;600;800&display=swap');
+
+        :root {
+            --bg: #000000;
+            --surface: #12141a;
+            --surface-glass: rgba(18, 20, 26, 0.7);
+            --border: rgba(255, 255, 255, 0.08);
+            --text-main: #ffffff;
+            --text-dim: #9499a6;
+            --lime: #ccff00;
+            --blue: #007AFF;
+            --red: #FF3B30;
+            --purple: #8b5cf6;
+            --green: #34C759;
+            --orange: #FF9500;
+            --spring: cubic-bezier(0.19, 1, 0.22, 1);
+            --fast: cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Plus Jakarta Sans', -apple-system, sans-serif; -webkit-font-smoothing: antialiased; }
+
+        body { background: var(--bg); color: var(--text-main); min-height: 100vh; padding-bottom: 40px; }
+
+        .mesh { position: fixed; inset: 0; z-index: -1; overflow: hidden; filter: blur(80px); opacity: 0.5; pointer-events: none; }
+        .mesh-orb { position: absolute; width: 150%; height: 150%; background: radial-gradient(circle at 30% 20%, rgba(139, 92, 246, 0.12) 0%, transparent 60%); }
+
+        .header {
+            display: flex; align-items: center; justify-content: space-between;
+            padding: 20px 24px 16px;
+            border-bottom: 1px solid var(--border);
+            background: var(--surface-glass);
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            position: sticky; top: 0; z-index: 100;
+        }
+        .header-left { display: flex; align-items: center; gap: 12px; }
+        .back-btn {
+            width: 36px; height: 36px; border-radius: 50%;
+            border: none; background: rgba(255,255,255,0.06);
+            color: var(--text-main); cursor: pointer;
+            display: flex; align-items: center; justify-content: center;
+        }
+        .page-title { font-size: 1.1rem; font-weight: 800; letter-spacing: -0.5px; }
+        .page-subtitle { font-size: 0.75rem; color: var(--text-dim); }
+
+        .add-btn {
+            width: 36px; height: 36px; border-radius: 50%;
+            border: none; background: var(--lime);
+            color: #000; cursor: pointer;
+            display: flex; align-items: center; justify-content: center;
+        }
+
+        .content { padding: 24px; max-width: 600px; margin: 0 auto; }
+
+        .section-label {
+            font-size: 0.68rem; font-weight: 700; letter-spacing: 1px;
+            color: var(--text-dim); text-transform: uppercase; margin: 0 0 12px;
+        }
+
+        .pipeline-card {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: 20px;
+            padding: 18px;
+            margin-bottom: 12px;
+        }
+        .pipeline-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 14px; }
+        .pipeline-name { font-weight: 700; font-size: 0.95rem; }
+        .pipeline-status {
+            font-size: 0.65rem; font-weight: 700; border-radius: 8px; padding: 4px 9px;
+        }
+        .status-running { background: rgba(0,122,255,0.15); color: var(--blue); }
+        .status-active  { background: rgba(204,255,0,0.15);  color: var(--lime); }
+        .status-queued  { background: rgba(255,149,0,0.15);  color: var(--orange); }
+        .status-done    { background: rgba(52,199,89,0.15);   color: var(--green); }
+
+        .pipeline-steps { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+        .step {
+            display: flex; align-items: center; gap: 5px;
+            background: rgba(255,255,255,0.05); border-radius: 8px;
+            padding: 5px 10px; font-size: 0.75rem; font-weight: 600;
+        }
+        .step i { width: 14px; height: 14px; }
+        .step-arrow { color: var(--text-dim); font-size: 0.75rem; }
+
+        .kanban-cols { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin-bottom: 32px; }
+        .kanban-col { background: var(--surface); border: 1px solid var(--border); border-radius: 16px; padding: 12px; }
+        .kanban-col-title { font-size: 0.7rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.5px; color: var(--text-dim); margin-bottom: 10px; }
+        .kanban-item {
+            background: rgba(255,255,255,0.04); border-radius: 10px;
+            padding: 10px; font-size: 0.8rem; font-weight: 600; margin-bottom: 8px;
+            border-left: 2.5px solid var(--item-color, var(--border));
+        }
+        .kanban-item-sub { font-size: 0.7rem; color: var(--text-dim); margin-top: 3px; font-weight: 400; }
+    </style>
+</head>
+<body>
+    <div class="mesh"><div class="mesh-orb"></div></div>
+
+    <header class="header">
+        <div class="header-left">
+            <button class="back-btn" onclick="history.back()"><i data-lucide="arrow-left"></i></button>
+            <div>
+                <div class="page-title">Workflow</div>
+                <div class="page-subtitle">Tasks &amp; Automation</div>
+            </div>
+        </div>
+        <button class="add-btn"><i data-lucide="plus"></i></button>
+    </header>
+
+    <div class="content">
+        <div class="section-label">Active Pipelines</div>
+
+        <div class="pipeline-card">
+            <div class="pipeline-header">
+                <span class="pipeline-name">Voice Pipeline</span>
+                <span class="pipeline-status status-running">Running</span>
+            </div>
+            <div class="pipeline-steps">
+                <div class="step"><i data-lucide="mic-2"></i> STT</div>
+                <span class="step-arrow">→</span>
+                <div class="step"><i data-lucide="bot"></i> LLM</div>
+                <span class="step-arrow">→</span>
+                <div class="step"><i data-lucide="volume-2"></i> TTS</div>
+            </div>
+        </div>
+
+        <div class="pipeline-card">
+            <div class="pipeline-header">
+                <span class="pipeline-name">Translation Batch</span>
+                <span class="pipeline-status status-queued">Queued</span>
+            </div>
+            <div class="pipeline-steps">
+                <div class="step"><i data-lucide="file-text"></i> Input</div>
+                <span class="step-arrow">→</span>
+                <div class="step"><i data-lucide="languages"></i> Translate</div>
+                <span class="step-arrow">→</span>
+                <div class="step"><i data-lucide="hard-drive"></i> Save</div>
+            </div>
+        </div>
+
+        <div class="pipeline-card">
+            <div class="pipeline-header">
+                <span class="pipeline-name">Daily Sync</span>
+                <span class="pipeline-status status-done">Done</span>
+            </div>
+            <div class="pipeline-steps">
+                <div class="step"><i data-lucide="calendar"></i> Calendar</div>
+                <span class="step-arrow">→</span>
+                <div class="step"><i data-lucide="mail"></i> Digest</div>
+                <span class="step-arrow">→</span>
+                <div class="step"><i data-lucide="check-circle-2"></i> Done</div>
+            </div>
+        </div>
+
+        <div class="section-label" style="margin-top: 28px;">Board</div>
+        <div class="kanban-cols">
+            <div class="kanban-col">
+                <div class="kanban-col-title">To Do</div>
+                <div class="kanban-item" style="--item-color: var(--blue);">
+                    Integrate Whisper
+                    <div class="kanban-item-sub">Voice module</div>
+                </div>
+                <div class="kanban-item" style="--item-color: var(--purple);">
+                    Add RAG layer
+                    <div class="kanban-item-sub">LLM pipeline</div>
+                </div>
+            </div>
+            <div class="kanban-col">
+                <div class="kanban-col-title">In Progress</div>
+                <div class="kanban-item" style="--item-color: var(--orange);">
+                    Batch translator
+                    <div class="kanban-item-sub">Orbit Global</div>
+                </div>
+            </div>
+            <div class="kanban-col">
+                <div class="kanban-col-title">Done</div>
+                <div class="kanban-item" style="--item-color: var(--green);">
+                    TTS endpoint
+                    <div class="kanban-item-sub">Deployed ✓</div>
+                </div>
+                <div class="kanban-item" style="--item-color: var(--green);">
+                    Ollama node
+                    <div class="kanban-item-sub">VPS live ✓</div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>lucide.createIcons();</script>
+</body>
+</html>
